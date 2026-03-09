@@ -5,6 +5,7 @@ import { runInitialCveSync } from './jobs/cveSyncJob.js';
 import cveRoutes from './routes/cveRoutes.js';
 import graphRoutes from './routes/graphRoutes.js';
 import pathRoutes from './routes/pathRoutes.js';
+import pathsRoutes from './routes/pathsRoutes.js';
 import { logError, logInfo } from './utils/logger.js';
 
 const app = express();
@@ -31,6 +32,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/cves', cveRoutes);
 app.use('/api/graph', graphRoutes);
 app.use('/api/path', pathRoutes);
+app.use('/api/paths', pathsRoutes);
 
 async function start() {
   try {
