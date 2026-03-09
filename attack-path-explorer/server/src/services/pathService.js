@@ -14,6 +14,18 @@ function buildAdjacency(edges) {
   return adjacency;
 }
 
+function buildPathResult(source, target, nodePath, edgePath) {
+  const riskSummary = summarizePathRisk(nodePath);
+  return {
+    source,
+    target,
+    path: nodePath,
+    edges: edgePath,
+    found: true,
+    ...riskSummary
+  };
+}
+
 function bfsShortestPath(graph, source, target) {
   const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
 
@@ -32,14 +44,7 @@ function bfsShortestPath(graph, source, target) {
   }
 
   if (source === target) {
-    return {
-      source,
-      target,
-      path: [nodeById.get(source)],
-      edges: [],
-      found: true,
-      ...summarizePathRisk([nodeById.get(source)])
-    };
+    return buildPathResult(source, target, [nodeById.get(source)], []);
   }
 
   const adjacency = buildAdjacency(graph.edges);
@@ -102,19 +107,75 @@ function bfsShortestPath(graph, source, target) {
   edgePath.reverse();
   nodePath.reverse();
 
-  const riskSummary = summarizePathRisk(nodePath);
-
-  return {
-    source,
-    target,
-    path: nodePath,
-    edges: edgePath,
-    found: true,
-    ...riskSummary
-  };
+  return buildPathResult(source, target, nodePath, edgePath);
 }
 
 export async function findAttackPath(source, target) {
   const graph = await buildAttackGraph();
   return bfsShortestPath(graph, source, target);
+}
+
+export async function findAttackPaths(source, target, limit = 3) {
+  const graph = await buildAttackGraph();
+  const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+
+  if (!nodeById.has(source) || !nodeById.has(target)) {
+    return {
+      source,
+      target,
+      paths: [],
+      message: 'No paths found'
+    };
+  }
+
+  const safeLimit = Number.isFinite(Number(limit)) ? Math.max(1, Math.floor(Number(limit))) : 3;
+  const adjacency = buildAdjacency(graph.edges);
+  const maxDepth = Math.max(4, Math.min(graph.nodes.length + 2, 16));
+  const queue = [{ nodeId: source, nodePath: [source], edgePath: [] }];
+  const collectedPaths = [];
+  const uniquePathSignatures = new Set();
+
+  while (queue.length > 0 && collectedPaths.length < safeLimit) {
+    const current = queue.shift();
+
+    if (current.nodeId === target) {
+      const signature = current.nodePath.join('>');
+      if (!uniquePathSignatures.has(signature)) {
+        uniquePathSignatures.add(signature);
+        const resolvedNodePath = current.nodePath.map((id) => nodeById.get(id)).filter(Boolean);
+        collectedPaths.push(buildPathResult(source, target, resolvedNodePath, current.edgePath));
+      }
+      continue;
+    }
+
+    if (current.nodePath.length > maxDepth) {
+      continue;
+    }
+
+    const outgoingEdges = adjacency.get(current.nodeId) || [];
+    for (const edge of outgoingEdges) {
+      if (current.nodePath.includes(edge.target)) {
+        continue;
+      }
+
+      queue.push({
+        nodeId: edge.target,
+        nodePath: [...current.nodePath, edge.target],
+        edgePath: [...current.edgePath, edge]
+      });
+    }
+  }
+
+  const paths = collectedPaths.sort((a, b) => {
+    if (b.totalRiskScore !== a.totalRiskScore) {
+      return b.totalRiskScore - a.totalRiskScore;
+    }
+    return a.path.length - b.path.length;
+  });
+
+  return {
+    source,
+    target,
+    paths
+  };
 }

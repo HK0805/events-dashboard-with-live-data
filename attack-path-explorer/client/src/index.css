@@ -1,3 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #06080e;
+    --bg-soft: #0d1220;
+    --panel: #0f1729;
+    --panel-strong: #131c31;
+    --border: #22324f;
+    --text: #e6edf8;
+    --muted: #95a7c6;
+    --accent: #46d7ff;
+    --accent-soft: rgba(70, 215, 255, 0.14);
+    --danger: #fb7185;
+    --warn: #fbbf24;
+    --ok: #34d399;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: 'Space Grotesk', 'Avenir Next', 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(70, 215, 255, 0.08), transparent 34%),
+      radial-gradient(circle at 85% 10%, rgba(96, 165, 250, 0.1), transparent 30%),
+      linear-gradient(180deg, #06080e 0%, #0a0f1c 65%, #070b13 100%);
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply mx-auto max-w-7xl px-4 pb-10 pt-6 md:px-8;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel-strong) 100%);
+    border: 1px solid var(--border);
+    @apply rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.28)];
+  }
+
+  .panel-muted {
+    background: rgba(14, 21, 37, 0.7);
+    border: 1px solid rgba(34, 50, 79, 0.75);
+    @apply rounded-xl;
+  }
+
+  .title-main {
+    @apply text-3xl font-semibold tracking-tight md:text-4xl;
+  }
+
+  .title-section {
+    @apply text-lg font-semibold tracking-tight;
+  }
+
+  .text-muted {
+    color: var(--muted);
+  }
+
+  .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .control-pill {
+    border: 1px solid rgba(76, 98, 135, 0.55);
+    background: rgba(17, 26, 46, 0.9);
+    color: #d8e4fb;
+    @apply rounded-lg px-3 py-1.5 text-sm transition;
+  }
+
+  .control-pill:hover {
+    border-color: rgba(98, 126, 173, 0.75);
+    background: rgba(22, 33, 56, 0.95);
+  }
+
+  .control-pill-active {
+    border-color: rgba(70, 215, 255, 0.55);
+    background: var(--accent-soft);
+    color: #dcf6ff;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #145277 0%, #0f405e 100%);
+    border: 1px solid rgba(70, 215, 255, 0.42);
+    color: #e9faff;
+    @apply rounded-lg px-3 py-2 text-sm font-medium transition;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.1);
+  }
+
+  .btn-secondary {
+    background: rgba(35, 49, 80, 0.9);
+    border: 1px solid rgba(94, 115, 152, 0.55);
+    color: #e2e9f8;
+    @apply rounded-lg px-3 py-2 text-sm font-medium transition;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(45, 62, 98, 0.95);
+  }
+
+  .select-dark {
+    border: 1px solid rgba(77, 95, 130, 0.65);
+    background: rgba(10, 15, 27, 0.92);
+    color: #d7e2f4;
+    @apply rounded-lg px-3 py-2 text-sm outline-none;
+  }
+
+  .state-info {
+    border: 1px solid rgba(88, 118, 170, 0.6);
+    background: rgba(17, 31, 58, 0.65);
+    color: #d5e5ff;
+    @apply rounded-lg px-3 py-2 text-sm;
+  }
+
+  .state-error {
+    border: 1px solid rgba(251, 113, 133, 0.5);
+    background: rgba(76, 18, 35, 0.45);
+    color: #ffd5dd;
+    @apply rounded-lg px-3 py-2 text-sm;
+  }
+
+  .state-warn {
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(64, 43, 12, 0.5);
+    color: #ffebb9;
+    @apply rounded-lg px-3 py-2 text-sm;
+  }
+}
+
+.react-flow__controls {
+  background: rgba(10, 16, 29, 0.92) !important;
+  border: 1px solid rgba(53, 75, 112, 0.75) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-color: rgba(53, 75, 112, 0.75) !important;
+  color: #c9daff !important;
+}
+
+.react-flow__attribution {
+  background: rgba(6, 8, 14, 0.85) !important;
+  color: #95a7c6 !important;
+}

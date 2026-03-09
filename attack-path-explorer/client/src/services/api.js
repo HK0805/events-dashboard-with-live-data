@@ -28,3 +28,9 @@ export async function getPath(source, target) {
   const response = await fetch(`${API_BASE_URL}/api/path?${params.toString()}`);
   return parseJson(response);
 }
+
+export async function getPaths(source, target, limit = 5) {
+  const params = new URLSearchParams({ source, target, limit: String(limit) });
+  const response = await fetch(`${API_BASE_URL}/api/paths?${params.toString()}`);
+  return parseJson(response);
+}
